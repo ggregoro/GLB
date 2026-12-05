@@ -1,0 +1,61 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Raised from Starship's own 30ms default - too tight for a large or
+# cold-cache directory (measured ~305ms scanning a slow real-world
+# directory on GWB, GLB's Windows sibling, before landing on this value).
+scan_timeout = 1000
+
+# fish's prompt, loaded via STARSHIP_CONFIG (set in ~/.config/fish/config.fish,
+# before `starship init fish`) so it never depends on STARSHIP_CONFIG
+# being unset - an earlier design leaked a different shell's
+# STARSHIP_CONFIG through the environment and silently overrode this
+# shell's colors; every shell now sets its own explicitly.
+#
+# One-line "pill" prompt: folder (blue), git branch + status (light blue,
+# only inside a repo), clock, then how long the last command took (only
+# when it ran over 2 s). The three shells share this file's layout and
+# colors exactly; only the clock pill's background differs, so they are
+# told apart at a glance: bash dark blue, fish green, zsh purple
+# (this file: green, #2E8B57). Derived from the official "Pastel
+# Powerline" preset (starship.rs/presets), trimmed and recolored.
+
+format = """
+[](#1F6FD1)\
+$directory\
+[](fg:#1F6FD1)\
+( [](#86BBD8)$git_branch$git_status[](fg:#86BBD8))\
+[ ](#2E8B57)$time[](fg:#2E8B57)\
+$cmd_duration\
+[ ]()"""
+
+[directory]
+style = "fg:#FFFFFF bg:#1F6FD1 bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = " "
+"Pictures" = " "
+
+[git_branch]
+symbol = ""
+style = "fg:#0B1E33 bg:#86BBD8"
+format = '[ $symbol $branch ]($style)'
+
+[git_status]
+style = "fg:#0B1E33 bg:#86BBD8"
+format = '[$all_status$ahead_behind ]($style)'
+
+[time]
+disabled = false
+time_format = "%R" # Hour:Minute
+style = "fg:#FFFFFF bg:#2E8B57"
+format = '[  $time ]($style)'
+
+[cmd_duration]
+min_time = 2000
+style = "bold yellow"
+format = '[ took $duration]($style)'

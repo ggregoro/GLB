@@ -192,7 +192,8 @@ if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
 fi
 
 # ------------------------------------------------------------
-# Prompt (Linux Mint default bash prompt — no Starship here)
+# Prompt fallback (Linux Mint default bash prompt) - used only when
+# Starship isn't installed; the Starship block below replaces it.
 # ------------------------------------------------------------
 case "$TERM" in
     xterm-color|*-256color) color_prompt=yes;;
@@ -210,6 +211,16 @@ xterm*|rxvt*)
     PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
     ;;
 esac
+
+# ------------------------------------------------------------
+# Starship Prompt (one-line pills, dark blue clock - see
+# ~/.config/starship-bash.toml). STARSHIP_CONFIG is set explicitly so
+# another shell's value can't leak in and change this shell's colors.
+# ------------------------------------------------------------
+if command -v starship >/dev/null 2>&1; then
+    export STARSHIP_CONFIG="$HOME/.config/starship-bash.toml"
+    eval "$(starship init bash)"
+fi
 
 # ------------------------------------------------------------
 # mise (language version manager - installed via extras.txt)

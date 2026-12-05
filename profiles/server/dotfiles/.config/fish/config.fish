@@ -144,7 +144,8 @@ end
 set -gx FZF_DEFAULT_OPTS "--height 40% --layout=reverse --border"
 
 # ------------------------------------------------------------
-# Prompt (hand-rolled Pure-style — no Starship here)
+# Prompt fallback (hand-rolled Pure-style) - used only when Starship
+# isn't installed; the Starship block below replaces both functions.
 # ------------------------------------------------------------
 function fish_prompt
     set -l last_status $status
@@ -229,6 +230,16 @@ function fish_right_prompt
         end
         set_color normal
     end
+end
+
+# ------------------------------------------------------------
+# Starship Prompt (one-line pills, green clock - see
+# ~/.config/starship-fish.toml). STARSHIP_CONFIG is set explicitly so
+# another shell's value can't leak in and change this shell's colors.
+# ------------------------------------------------------------
+if command -q starship
+    set -gx STARSHIP_CONFIG ~/.config/starship-fish.toml
+    starship init fish | source
 end
 
 # ------------------------------------------------------------

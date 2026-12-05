@@ -186,8 +186,11 @@ fi
 source "$HOME/.local/share/glb/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
 # ------------------------------------------------------------
-# Starship Prompt (Tokyo Night preset — see lib/prompt.sh / `glb prompt`)
+# Starship Prompt (one-line pills, purple clock - see
+# ~/.config/starship.toml). STARSHIP_CONFIG is set explicitly so another
+# shell's value can't leak in and change this shell's colors.
 # ------------------------------------------------------------
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 eval "$(starship init zsh)"
 
 # Must be sourced last

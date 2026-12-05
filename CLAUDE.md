@@ -76,12 +76,15 @@ Full module breakdown: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | `developer` | Someone newer to development who wants solid defaults without researching every tool. |
 | `server` | Someone newer to server administration: firewall, backups, intrusion protection. |
 
-All profiles ship the same bash/zsh/fish shells with per-shell distinct
-prompts, though each profile keeps its own separate dotfiles rather than
-sharing one file across profiles — `default`'s prompt setup (a
-tri-color Starship theme, bash green/fish blue/zsh purple, see
-`docs/ROADMAP.md` Post-1.0 add-ons) is specific to `default` and not
-mirrored in `developer`/`server`. Profiles differ in package lists,
+All profiles ship the same bash/zsh/fish shells with the same Starship
+prompt: one line of rounded pills (folder, git, clock, command
+duration), identical in every shell except the clock's background —
+bash dark blue, fish green, zsh purple (see `docs/ROADMAP.md` Post-1.0
+add-ons). Each profile keeps its own copy of the three prompt files
+(`.config/starship-bash.toml`, `starship-fish.toml`, `starship.toml`
+for zsh), and each shell sets its own `STARSHIP_CONFIG`; in
+`developer`/`server` bash and fish fall back to their native prompts
+when Starship isn't installed. Profiles differ in package lists,
 extras, and dotfile content generally. (`new-to-linux` was retired — once its
 curated-desktop-apps content was dropped as scope creep it duplicated
 `default`, and the terminal-onboarding mission was never

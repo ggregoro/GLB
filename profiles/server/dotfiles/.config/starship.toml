@@ -5,33 +5,31 @@
 # directory on GWB, GLB's Windows sibling, before landing on this value).
 scan_timeout = 1000
 
-# zsh only, applied via `starship init zsh` (.zshrc) — bash and fish use
-# their own native prompts. Based on the official "Tokyo Night" preset
-# from starship.rs/presets, with one addition: $cmd_duration (the
-# preset doesn't include it by default), styled to match $time.
+# zsh's prompt, loaded via STARSHIP_CONFIG (set in ~/.zshrc,
+# before `starship init zsh`) so it never depends on STARSHIP_CONFIG
+# being unset - an earlier design leaked a different shell's
+# STARSHIP_CONFIG through the environment and silently overrode this
+# shell's colors; every shell now sets its own explicitly.
+#
+# One-line "pill" prompt: folder (blue), git branch + status (light blue,
+# only inside a repo), clock, then how long the last command took (only
+# when it ran over 2 s). The three shells share this file's layout and
+# colors exactly; only the clock pill's background differs, so they are
+# told apart at a glance: bash dark blue, fish green, zsh purple
+# (this file: purple, #7E57C2). Derived from the official "Pastel
+# Powerline" preset (starship.rs/presets), trimmed and recolored.
 
 format = """
-[░▒▓](#a3aed2)\
-$os\
-[](bg:#769ff0 fg:#a3aed2)\
+[](#1F6FD1)\
 $directory\
-[](fg:#769ff0 bg:#394260)\
-$git_branch\
-$git_status\
-[](fg:#394260 bg:#212736)\
-$nodejs\
-$bun\
-$rust\
-$golang\
-$php\
-[](fg:#212736 bg:#1d2230)\
+[](fg:#1F6FD1)\
+( [](#86BBD8)$git_branch$git_status[](fg:#86BBD8))\
+[ ](#7E57C2)$time[](fg:#7E57C2)\
 $cmd_duration\
-$time\
-[ ](fg:#1d2230)\
-\n$character"""
+[ ]()"""
 
 [directory]
-style = "fg:#e3e5e5 bg:#769ff0"
+style = "fg:#FFFFFF bg:#1F6FD1 bold"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -44,75 +42,20 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:#394260"
-format = '[[ $symbol $branch ](fg:#769ff0 bg:#394260)]($style)'
+style = "fg:#0B1E33 bg:#86BBD8"
+format = '[ $symbol $branch ]($style)'
 
 [git_status]
-style = "bg:#394260"
-format = '[[($all_status$ahead_behind )](fg:#769ff0 bg:#394260)]($style)'
-
-[nodejs]
-symbol = ""
-style = "bg:#212736"
-format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
-
-[bun]
-symbol = ""
-style = "bg:#212736"
-format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
-
-[rust]
-symbol = ""
-style = "bg:#212736"
-format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
-
-[golang]
-symbol = ""
-style = "bg:#212736"
-format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
-
-[php]
-symbol = ""
-style = "bg:#212736"
-format = '[[ $symbol ($version) ](fg:#769ff0 bg:#212736)]($style)'
+style = "fg:#0B1E33 bg:#86BBD8"
+format = '[$all_status$ahead_behind ]($style)'
 
 [time]
 disabled = false
-time_format = "%R" # Hour:Minute Format
-style = "bg:#1d2230"
-format = '[[  $time ](fg:#a0a9cb bg:#1d2230)]($style)'
+time_format = "%R" # Hour:Minute
+style = "fg:#FFFFFF bg:#7E57C2"
+format = '[  $time ]($style)'
 
 [cmd_duration]
-min_time = 5000
-style = "bg:#1d2230"
-format = '[[  $duration ](fg:#a0a9cb bg:#1d2230)]($style)'
-
-[os]
-style = "bg:#a3aed2 fg:#090c0c"
-format = "[ $symbol ]($style)"
-disabled = false
-
-[os.symbols]
-Windows = "󰍲"
-Ubuntu = "󰕈"
-SUSE = ""
-Raspbian = "󰐿"
-Mint = "󰣭"
-Macos = "󰀵"
-Manjaro = ""
-Linux = "󰌽"
-Gentoo = "󰣨"
-Fedora = "󰣛"
-Alpine = ""
-Amazon = ""
-Android = ""
-AOSC = ""
-Arch = "󰣇"
-CachyOS = "󰣇"
-Artix = "󰣇"
-EndeavourOS = ""
-CentOS = ""
-Debian = "󰣚"
-Redhat = "󱄛"
-RedHatEnterprise = "󱄛"
-Pop = ""
+min_time = 2000
+style = "bold yellow"
+format = '[ took $duration]($style)'

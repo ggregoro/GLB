@@ -163,7 +163,7 @@ if command -q atuin
 end
 
 # ------------------------------------------------------------
-# Starship Prompt (Tokyo Night preset, blue accent — see
+# Starship Prompt (one-line pills, green clock — see
 # ~/.config/starship-fish.toml / lib/prompt.sh / `glb prompt`).
 # STARSHIP_CONFIG is set explicitly, not left to default, so a value
 # leaked from another shell's environment can never override it.

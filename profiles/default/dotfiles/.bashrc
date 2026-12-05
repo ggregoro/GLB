@@ -238,7 +238,7 @@ if [ -d "$HOME/.cargo/bin" ]; then
 fi
 
 # ------------------------------------------------------------
-# Starship Prompt (Tokyo Night preset, green accent — see
+# Starship Prompt (one-line pills, dark blue clock — see
 # ~/.config/starship-bash.toml / lib/prompt.sh / `glb prompt`).
 # STARSHIP_CONFIG is set explicitly, not left to default, so a value
 # leaked from another shell's environment can never override it.

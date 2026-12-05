@@ -579,6 +579,18 @@ in this "Post-1.0 add-ons" section ships in `1.1.0`; see `CHANGELOG.md`'s
   Colors, segments and arrow separators unchanged. `developer`/`server`
   unaffected.
 
+- **Blue "pill" prompt in every profile (2026-12-05)** — Greg's call,
+  after building it on his Windows machine with GWB's Starship: a
+  one-line prompt of separate rounded pills (folder `#1F6FD1`, git
+  `#86BBD8` only inside a repo, clock, then `took 5s` for commands over
+  2 s), derived from the "Pastel Powerline" preset and trimmed. The
+  tri-shell idea stays, but only the clock's background differs: bash
+  dark blue `#33658A`, fish green `#2E8B57`, zsh purple `#7E57C2`.
+  Applies to `default`, `developer` and `server`; the last two gain
+  per-shell config files and Starship in bash and fish (guarded by
+  `command -v starship`, with their old native prompts kept as the
+  fallback). The previous prompt files are kept in git history.
+
 ---
 
 # Long-Term Vision

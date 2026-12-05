@@ -201,7 +201,7 @@ fi
 source "$HOME/.local/share/glb/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
 # ------------------------------------------------------------
-# Starship Prompt (Tokyo Night preset, purple accent — see
+# Starship Prompt (one-line pills, purple clock — see
 # ~/.config/starship.toml / lib/prompt.sh / `glb prompt`).
 # STARSHIP_CONFIG is set explicitly, not left to default, so a value
 # leaked from another shell's environment can never override it.

@@ -138,6 +138,19 @@ This project follows a simple versioning approach:
   the fallback.
 
 ### Changed
+- **New Starship prompt, in every profile and every shell** — one line
+  of rounded "pills": the folder (blue), the git branch and status
+  (light blue, only inside a repo), the clock, then how long the last
+  command took (only when it ran over 2 seconds). bash, fish and zsh
+  share the exact same layout and colors; only the clock's background
+  tells them apart: bash dark blue, fish green, zsh purple. Replaces
+  `default`'s Tokyo Night-style bars (per-shell green/blue/purple
+  accents). `developer` and `server` now get it in all three shells
+  too: each profile ships `starship-bash.toml`, `starship-fish.toml`
+  and `starship.toml` (zsh), and every shell sets its own
+  `STARSHIP_CONFIG`. In those two profiles bash and fish only switch to
+  Starship when it's installed; their old prompts (Mint-style bash,
+  Pure-style fish) stay as the fallback.
 - **`default`'s Kitty text is now 11 pt** (was 10) — `font_size` in
   `.config/kitty/kitty.conf`; 12 read too large, 10 a little small.
 - **`default`'s Ghostty text is now 11 pt** (was 12) — `font-size` in

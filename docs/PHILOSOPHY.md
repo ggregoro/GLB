@@ -121,8 +121,8 @@ don't vendor-manage":
 
 - The config (`dotfiles/.config/ghostty/config`) is deliberately small
   and about *appearance*, not behavior: a dark background, slight
-  transparency and blur, the Tokyo Night palette GLB's Starship prompt
-  already uses, and JetBrainsMono Nerd Font. It's the same kind of
+  transparency and blur, a Tokyo Night palette (which GLB's Starship prompt
+  used when this was written), and JetBrainsMono Nerd Font. It's the same kind of
   curated default as `starship.toml` — a look, not a maze of
   keybindings and window-manager workarounds. That's the WezTerm line:
   WezTerm became a time sink because GLB was chasing its config across

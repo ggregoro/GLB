@@ -5,47 +5,31 @@
 # directory on GWB, GLB's Windows sibling, before landing on this value).
 scan_timeout = 1000
 
-# zsh's prompt. zsh sets STARSHIP_CONFIG to this file explicitly in
-# ~/.zshrc (before `starship init zsh`) rather than relying on this
-# being the unset-default path - an earlier version of this design
-# (tested on Omarchy, see CLAUDE.md) leaked a different shell's
-# STARSHIP_CONFIG through the environment and silently overrode a
-# shell's colors; every shell now sets its own explicitly instead.
-# Identical layout to ~/.config/starship-bash.toml (green) and
-# ~/.config/starship-fish.toml (blue) - only the accent hue differs
-# (zsh is purple; orange until 2026-09-28), so the three shells are
-# instantly distinguishable at a glance while sharing one prompt
-# design. Based on
-# the official "Tokyo Night" preset from starship.rs/presets, with one
-# addition: $cmd_duration (the preset does not include it by default),
-# styled to match $time. $directory text is solid black in all three
-# (Greg's explicit call, 2026-09-11).
+# zsh's prompt, loaded via STARSHIP_CONFIG (set in ~/.zshrc,
+# before `starship init zsh`) so it never depends on STARSHIP_CONFIG
+# being unset - an earlier design leaked a different shell's
+# STARSHIP_CONFIG through the environment and silently overrode this
+# shell's colors; every shell now sets its own explicitly.
+#
+# One-line "pill" prompt: folder (blue), git branch + status (light blue,
+# only inside a repo), clock, then how long the last command took (only
+# when it ran over 2 s). The three shells share this file's layout and
+# colors exactly; only the clock pill's background differs, so they are
+# told apart at a glance: bash dark blue, fish green, zsh purple
+# (this file: purple, #7E57C2). Derived from the official "Pastel
+# Powerline" preset (starship.rs/presets), trimmed and recolored.
 
 format = """
-[░▒▓](#bfa3d2)\
-$os\
-[](bg:#b376f0 fg:#bfa3d2)\
+[](#1F6FD1)\
 $directory\
-[](fg:#b376f0 bg:#503960)\
-$git_branch\
-$git_status\
-[](fg:#503960 bg:#2c2136)\
-$nodejs\
-$bun\
-$rust\
-$golang\
-$php\
-[](fg:#2c2136 bg:#281d30)\
+[](fg:#1F6FD1)\
+( [](#86BBD8)$git_branch$git_status[](fg:#86BBD8))\
+[ ](#7E57C2)$time[](fg:#7E57C2)\
 $cmd_duration\
-$time\
-[ ](fg:#281d30)"""
-
-# One-line prompt: the format ends at the last arrow, with no
-# "\n$character" second line, so the cursor sits right after it.
-# There is no prompt character, so no [character] block either.
+[ ]()"""
 
 [directory]
-style = "fg:#000000 bg:#b376f0"
+style = "fg:#FFFFFF bg:#1F6FD1 bold"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -58,75 +42,20 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:#503960"
-format = '[[ $symbol $branch ](fg:#b376f0 bg:#503960)]($style)'
+style = "fg:#0B1E33 bg:#86BBD8"
+format = '[ $symbol $branch ]($style)'
 
 [git_status]
-style = "bg:#503960"
-format = '[[($all_status$ahead_behind )](fg:#b376f0 bg:#503960)]($style)'
-
-[nodejs]
-symbol = ""
-style = "bg:#2c2136"
-format = '[[ $symbol ($version) ](fg:#b376f0 bg:#2c2136)]($style)'
-
-[bun]
-symbol = ""
-style = "bg:#2c2136"
-format = '[[ $symbol ($version) ](fg:#b376f0 bg:#2c2136)]($style)'
-
-[rust]
-symbol = ""
-style = "bg:#2c2136"
-format = '[[ $symbol ($version) ](fg:#b376f0 bg:#2c2136)]($style)'
-
-[golang]
-symbol = ""
-style = "bg:#2c2136"
-format = '[[ $symbol ($version) ](fg:#b376f0 bg:#2c2136)]($style)'
-
-[php]
-symbol = ""
-style = "bg:#2c2136"
-format = '[[ $symbol ($version) ](fg:#b376f0 bg:#2c2136)]($style)'
+style = "fg:#0B1E33 bg:#86BBD8"
+format = '[$all_status$ahead_behind ]($style)'
 
 [time]
 disabled = false
-time_format = "%R" # Hour:Minute Format
-style = "bg:#281d30"
-format = '[[  $time ](fg:#bba0cb bg:#281d30)]($style)'
+time_format = "%R" # Hour:Minute
+style = "fg:#FFFFFF bg:#7E57C2"
+format = '[  $time ]($style)'
 
 [cmd_duration]
-min_time = 5000
-style = "bg:#281d30"
-format = '[[  $duration ](fg:#bba0cb bg:#281d30)]($style)'
-
-[os]
-style = "bg:#bfa3d2 fg:#090c0c"
-format = "[ $symbol ]($style)"
-disabled = false
-
-[os.symbols]
-Windows = "󰍲"
-Ubuntu = "󰕈"
-SUSE = ""
-Raspbian = "󰐿"
-Mint = "󰣭"
-Macos = "󰀵"
-Manjaro = ""
-Linux = "󰌽"
-Gentoo = "󰣨"
-Fedora = "󰣛"
-Alpine = ""
-Amazon = ""
-Android = ""
-AOSC = ""
-Arch = "󰣇"
-CachyOS = "󰣇"
-Artix = "󰣇"
-EndeavourOS = ""
-CentOS = ""
-Debian = "󰣚"
-Redhat = "󱄛"
-RedHatEnterprise = "󱄛"
-Pop = ""
+min_time = 2000
+style = "bold yellow"
+format = '[ took $duration]($style)'
