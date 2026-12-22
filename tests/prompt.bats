@@ -38,7 +38,7 @@ teardown() {
     run glb_install_starship
 
     [ "$status" -eq 0 ]
-    grep -q "curl -sS https://starship.rs/install.sh" "$TEST_TMP/calls"
+    grep -q "curl -fsS https://starship.rs/install.sh" "$TEST_TMP/calls"
     grep -q "sh ran" "$TEST_TMP/calls"
 }
 
@@ -82,7 +82,7 @@ teardown() {
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"Updated starship"* ]]
-    grep -q "curl -sS https://starship.rs/install.sh" "$TEST_TMP/calls"
+    grep -q "curl -fsS https://starship.rs/install.sh" "$TEST_TMP/calls"
     grep -q "sh ran" "$TEST_TMP/calls"
 }
 
@@ -95,4 +95,71 @@ teardown() {
 
     [ "$status" -eq 1 ]
     [[ "$output" == *"Failed to update starship"* ]]
+}
+
+# --- a failed download is a failure ------------------------------------------
+
+@test "install: reports failure when the installer can't be downloaded" {
+    glb_command_exists() { [[ "$1" != "starship" ]]; }
+    stub_command curl 'exit 6'
+    stub_command sh 'exit 0'
+
+    run glb_install_starship
+
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Failed to install starship"* ]]
+    [[ "$output" != *"Installed starship"* ]]
+}
+
+@test "update: reports failure when the installer can't be downloaded" {
+    stub_command starship 'exit 0'
+    stub_command curl 'exit 6'
+    stub_command sh 'exit 0'
+
+    run glb_update_starship
+
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"Failed to update starship"* ]]
+}
+
+# --- glb_configure_starship: backups -----------------------------------------
+
+@test "configure: backs up an existing config" {
+    mkdir -p "$HOME/.config"
+    echo original > "$HOME/.config/starship.toml"
+
+    run glb_configure_starship <<< 1
+
+    [ "$status" -eq 0 ]
+    [ ! -e "$HOME/.config/starship.toml" ]
+    [ "$(cat "$HOME/.config/starship.toml.glb-backup")" = "original" ]
+}
+
+@test "configure: after a restore, keeps the original backup and drops only the link" {
+    mkdir -p "$HOME/.config"
+    echo original > "$HOME/.config/starship.toml.glb-backup"
+    echo profile > "$TEST_TMP/profile.toml"
+    ln -s "$TEST_TMP/profile.toml" "$HOME/.config/starship.toml"
+    stub_command starship 'echo preset > "$4"'
+
+    run glb_configure_starship <<< 2
+
+    [ "$status" -eq 0 ]
+    [ "$(cat "$HOME/.config/starship.toml.glb-backup")" = "original" ]
+    [ "$(cat "$TEST_TMP/profile.toml")" = "profile" ]
+    [ ! -L "$HOME/.config/starship.toml" ]
+    [ "$(cat "$HOME/.config/starship.toml")" = "preset" ]
+}
+
+@test "configure: run again and again, never overwrites any backup" {
+    mkdir -p "$HOME/.config"
+    for content in original second third; do
+        echo "$content" > "$HOME/.config/starship.toml"
+        run glb_configure_starship <<< 1
+        [ "$status" -eq 0 ]
+    done
+
+    [ "$(cat "$HOME/.config/starship.toml.glb-backup")" = "original" ]
+    [ "$(cat "$HOME/.config/starship.toml.glb-backup.1")" = "second" ]
+    [ "$(cat "$HOME/.config/starship.toml.glb-backup.2")" = "third" ]
 }

@@ -169,6 +169,19 @@ This project follows a simple versioning approach:
   hits the error.
 
 ### Fixed
+- **An existing `.glb-backup` is never overwritten** by `glb prompt`, or
+  when `glb` and its completions are relinked from another GLB folder.
+  Both moved the current file over the backup, losing the original
+  from before GLB. A link is now just replaced, and a real file is
+  saved as `.glb-backup.1`, `.2`, and so on.
+- **A failed Starship download is reported as a failure.** With no
+  network, `glb restore` and `glb update` said Starship was installed
+  or updated.
+- **`snapshots/` is git-ignored**, so `glb export`'s copies of your
+  dotfiles can't be committed to a public repo by accident.
+- **`server`'s description no longer calls it a safe baseline**: the
+  firewall and fail2ban are installed but not switched on. README.md
+  now has the steps to do that.
 - **Starship prompt shows the Arch logo on CachyOS** — Starship
   detects CachyOS as its own OS, and the prompt configs had no symbol
   for it, so Starship fell back to its built-in color emoji (a yellow

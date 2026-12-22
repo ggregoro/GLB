@@ -14,6 +14,22 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 # ------------------------------------------------------------
+# Download Starship's installer and run it. Fails when either half
+# does: a pipeline's own status is only sh's, and sh given nothing to
+# run (no network) succeeds. PIPESTATUS is captured in one go for the
+# reason given in glb_install_extra (lib/extras.sh).
+# ------------------------------------------------------------
+
+_glb_run_starship_installer() {
+    local pipe_status
+
+    curl -fsS https://starship.rs/install.sh | sh -s -- -y
+    pipe_status=("${PIPESTATUS[@]}")
+
+    [[ "${pipe_status[0]}" -eq 0 && "${pipe_status[1]}" -eq 0 ]]
+}
+
+# ------------------------------------------------------------
 # Install the starship binary if it isn't already present
 # ------------------------------------------------------------
 
@@ -32,7 +48,7 @@ glb_install_starship() {
 
     glb_log_info "Installing starship..."
 
-    if curl -sS https://starship.rs/install.sh | sh -s -- -y; then
+    if _glb_run_starship_installer; then
         glb_log_success "Installed starship"
     else
         glb_log_error "Failed to install starship"
@@ -53,24 +69,11 @@ glb_update_starship() {
 
     glb_log_info "Updating starship..."
 
-    if curl -sS https://starship.rs/install.sh | sh -s -- -y; then
+    if _glb_run_starship_installer; then
         glb_log_success "Updated starship"
     else
         glb_log_error "Failed to update starship"
         return 1
-    fi
-}
-
-# ------------------------------------------------------------
-# Back up an existing file to <name>.glb-backup
-# ------------------------------------------------------------
-
-_glb_backup_file() {
-    local target="$1"
-
-    if [[ -e "$target" || -L "$target" ]]; then
-        glb_log_warn "Backing up existing $target -> $target.glb-backup"
-        mv "$target" "$target.glb-backup"
     fi
 }
 
@@ -107,7 +110,10 @@ glb_configure_starship() {
     esac
 
     glb_create_directory "$HOME/.config"
-    _glb_backup_file "$config_file"
+    if ! glb_backup_file "$config_file"; then
+        glb_log_error "Failed to back up $config_file"
+        return 1
+    fi
 
     if [[ "$slug" == "default" ]]; then
         glb_log_success "Using Starship's default look (no config file written)"

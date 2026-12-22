@@ -1,1 +1,1 @@
-A safe baseline for someone newer to server administration: firewall, backups, intrusion protection.
+Tools for someone newer to server administration: firewall, backup and intrusion-protection tools, installed but not switched on (see README.md).

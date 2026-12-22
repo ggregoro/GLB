@@ -62,7 +62,14 @@ Useful standalone, independent of backup/restore — e.g., catching packages ins
 
 Since a snapshot is just a profile variant, this is close to free — same code path as `glb restore default`, pointed at a different profile source.
 
-## Decision: snapshot location (resolved 2026-08-07)
+## Decision: snapshot location (resolved 2026-08-07, revised 2026-12-22)
+
+**Revised 2026-12-22:** snapshots still live at
+`snapshots/<hostname>-<date>/`, but the folder is git-ignored. The
+repo is public now, and a snapshot holds real copies of a machine's
+shell files, which can contain private settings. To compare machines,
+copy a snapshot folder across by hand. The original decision, for the
+record:
 
 Snapshots live in-repo, versioned, at `snapshots/<hostname>-<date>/` — same
 tracked-in-git treatment as `CLAUDE.md`. Decided over a separate

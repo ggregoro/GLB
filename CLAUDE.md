@@ -74,7 +74,7 @@ Full module breakdown: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 |---|---|
 | `default` | The maintainer's own daily-driver setup: shell/prompt, editor, personal dotfiles — also the reference for how a fully-configured GLB machine looks. |
 | `developer` | Someone newer to development who wants solid defaults without researching every tool. |
-| `server` | Someone newer to server administration: firewall, backups, intrusion protection. |
+| `server` | Someone newer to server administration: firewall, backup and intrusion-protection tools, installed but not switched on. |
 
 All profiles ship the same bash/zsh/fish shells with the same Starship
 prompt: one line of rounded pills (folder, git, clock, command

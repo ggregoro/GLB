@@ -142,12 +142,33 @@ glb repair <profile>                  Check this machine against a profile
 |---|---|
 | `default` | Greg's own daily-driver setup: shell/prompt, editor, personal dotfiles. |
 | `developer` | Someone newer to development who wants solid defaults without researching every tool. |
-| `server` | Someone newer to server administration: firewall, backups, intrusion protection. |
+| `server` | Someone newer to server administration: firewall, backup and intrusion-protection tools, installed but not switched on (see [After restoring `server`](#after-restoring-server)). |
 
 All profiles share the same underlying shell setup (bash/zsh/fish with
 per-shell distinct prompts) and differ in their package lists, extras, and
 profile-specific dotfiles. Every profile installs `ripgrep` (`rg`); see
 [`docs/ripgrep-cheatsheet.md`](docs/ripgrep-cheatsheet.md) for how to use it.
+
+### After restoring `server`
+
+GLB installs `ufw` (firewall), `fail2ban` (blocks repeated failed
+logins) and `restic`/`rsync` (backups), but doesn't configure them or
+switch them on: a firewall enabled without the right rule can lock you
+out of a remote server. To turn the first two on, **allow SSH first**:
+
+```bash
+sudo ufw allow ssh        # port 22; for another port: sudo ufw allow 2222/tcp
+sudo ufw enable
+sudo systemctl enable --now ufw fail2ban
+sudo ufw status           # check that SSH is listed
+sudo fail2ban-client status    # check that an "sshd" jail is listed
+```
+
+Before closing your current session, check that you can log in from a
+second one. If your distro already runs `firewalld` (Fedora does), use
+that or `ufw`, not both. If no `sshd` jail is listed, enable it in
+`/etc/fail2ban/jail.local`. Backups don't run until you set them up
+with `restic`.
 
 ## Terminal Font
 

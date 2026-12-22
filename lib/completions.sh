@@ -32,7 +32,11 @@ _glb_link_with_backup() {
     fi
 
     if [[ "$dry_run" == "--dry-run" ]]; then
-        if [[ -e "$dest" || -L "$dest" ]]; then
+        if [[ -L "$dest" ]] && [[ -e "$dest.glb-backup" || -L "$dest.glb-backup" ]]; then
+            glb_log_info "Would replace $label's link (existing $label.glb-backup kept as-is)"
+        elif [[ -e "$dest.glb-backup" || -L "$dest.glb-backup" ]] && [[ -e "$dest" ]]; then
+            glb_log_info "Would back up $label under a new name (existing $label.glb-backup kept as-is), then link"
+        elif [[ -e "$dest" || -L "$dest" ]]; then
             glb_log_info "Would back up $label -> $label.glb-backup, then link"
         else
             glb_log_info "Would link $label"
@@ -45,12 +49,9 @@ _glb_link_with_backup() {
         return 1
     fi
 
-    if [[ -e "$dest" || -L "$dest" ]]; then
-        glb_log_warn "Backing up existing $label -> $label.glb-backup"
-        if ! mv "$dest" "$dest.glb-backup"; then
-            glb_log_error "Failed to back up $label"
-            return 1
-        fi
+    if ! glb_backup_file "$dest" "$label"; then
+        glb_log_error "Failed to back up $label"
+        return 1
     fi
 
     if ln -s "$src" "$dest"; then
