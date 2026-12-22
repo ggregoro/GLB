@@ -16,7 +16,7 @@ GLB/
 ├── lib/                  # library modules (see below)
 ├── profiles/              # named profiles: packages.txt, extras.txt, dotfiles/, description.txt
 ├── completions/           # bash/zsh/fish completion scripts, installed by lib/completions.sh
-├── snapshots/              # glb export output (machine-state snapshots), when present
+├── snapshots/              # glb export output (machine-state snapshots), when present; git-ignored
 ├── tests/                  # bats test suite, one file per lib module + dispatcher.bats
 └── docs/                   # this documentation, including docs/design/ for feature design docs
 ```

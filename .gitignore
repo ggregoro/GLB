@@ -28,3 +28,7 @@ CLAUDE.*.local.md
 # zsh plugins cloned by `glb restore` when GLB is installed at
 # ~/.local/share/glb (root only; profiles keep their own plugins/ dirs)
 /plugins/
+
+# `glb export` output: real copies of this machine's dotfiles, its
+# package list and hostname. This repo is public, so never commit it.
+/snapshots/

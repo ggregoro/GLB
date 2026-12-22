@@ -1,7 +1,7 @@
 # GLB profile: server
 #
-# Aimed at someone newer to server administration who wants a safe,
-# complete baseline (firewall, backups, intrusion protection) without
+# Aimed at someone newer to server administration who wants the usual
+# tools (firewall, backups, intrusion protection) without
 # researching best practices themselves — same "here's what's good"
 # value prop as developer, applied to server admin. Not
 # aimed at someone who already has an opinionated stack (they'd set it
@@ -50,6 +50,8 @@ ranger
 
 # Firewall — ufw chosen over firewalld: simpler allow/deny rule syntax
 # is easier for a newcomer to reason about than firewalld's zone model.
+# Installed only, never enabled: that could lock someone out of a remote
+# server. README.md, "After restoring `server`", has the steps.
 ufw
 
 # Backup — rsync for transfers, restic for a real backup tool (chosen

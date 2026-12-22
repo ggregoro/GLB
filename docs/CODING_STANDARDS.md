@@ -38,7 +38,7 @@ GLB/
 ├── lib/              # library modules, sourced by the `glb` dispatcher
 ├── profiles/         # named profiles (default, developer, server), each
 │                     #   with packages.txt/extras.txt/dotfiles
-├── snapshots/         # glb export output (machine state snapshots), when present
+├── snapshots/         # glb export output (machine state snapshots), when present; git-ignored
 ├── tests/             # bats test suite
 ├── glb
 ├── install.sh         # curl-install bootstrap script (clones GLB itself)

@@ -68,6 +68,34 @@ teardown() {
     [ "$(cat "$HOME/.local/bin/glb")" = "old script" ]
 }
 
+@test "self_symlink: relinking from another GLB copy keeps the original backup" {
+    mkdir -p "$HOME/.local/bin"
+    echo 'old script' > "$HOME/.local/bin/glb.glb-backup"
+    ln -s /somewhere/else/glb "$HOME/.local/bin/glb"
+
+    run glb_install_self_symlink "--dry-run"
+    [[ "$output" == *"existing ~/.local/bin/glb.glb-backup kept as-is"* ]]
+
+    run glb_install_self_symlink
+
+    [ "$status" -eq 0 ]
+    [ "$(readlink -f "$HOME/.local/bin/glb")" = "$(readlink -f "$GLB_ROOT/glb")" ]
+    [ "$(cat "$HOME/.local/bin/glb.glb-backup")" = "old script" ]
+}
+
+@test "self_symlink: a real file is saved under a new name when a backup exists" {
+    mkdir -p "$HOME/.local/bin"
+    echo 'old script' > "$HOME/.local/bin/glb.glb-backup"
+    echo 'newer script' > "$HOME/.local/bin/glb"
+
+    run glb_install_self_symlink
+
+    [ "$status" -eq 0 ]
+    [ -L "$HOME/.local/bin/glb" ]
+    [ "$(cat "$HOME/.local/bin/glb.glb-backup")" = "old script" ]
+    [ "$(cat "$HOME/.local/bin/glb.glb-backup.1")" = "newer script" ]
+}
+
 # --- glb_install_completions -------------------------------------------------
 
 @test "completions: links all three shells' completion files" {

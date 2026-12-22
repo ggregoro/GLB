@@ -432,7 +432,7 @@ teardown() {
     [ "$status" -eq 0 ]
     [[ "$output" == *"Updated starship"* ]]
     [[ "$output" == *"Updated zsh plugin: zsh-autosuggestions"* ]]
-    grep -q "curl -sS https://starship.rs/install.sh" "$TEST_TMP/calls"
+    grep -q "curl -fsS https://starship.rs/install.sh" "$TEST_TMP/calls"
 }
 
 @test "glb update <profile> also re-runs that profile's already-installed extras" {
