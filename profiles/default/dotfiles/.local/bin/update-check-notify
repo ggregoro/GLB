@@ -3,7 +3,7 @@
 # update-check.timer user unit. Only notifies when the set of pending
 # updates has changed since the last notification, so it doesn't nag.
 # Needs pacman-contrib (checkupdates) and libnotify (notify-send); AUR
-# packages are included when paru is present.
+# packages are included when paru or yay is present.
 
 # Arch-only (checkupdates comes from pacman-contrib). GLB links this
 # script on every distro but only enables its timer on pacman, so on
@@ -25,7 +25,13 @@ esac
 aur=""
 if command -v paru >/dev/null 2>&1; then
     aur="$(paru -Qua 2>/dev/null)"
+elif command -v yay >/dev/null 2>&1; then
+    aur="$(yay -Qua 2>/dev/null)"
 fi
+# Keep only "name old -> new". yay can add how long ago the update came
+# out ("[2h56m]"), which differs on every run and would make the same
+# updates look new each time.
+aur="$(printf '%s\n' "$aur" | awk 'NF { print $1, $2, $3, $4 }')"
 
 updates="$(printf '%s\n%s\n' "$repo" "$aur" | sed '/^$/d')"
 if [[ -z "$updates" ]]; then

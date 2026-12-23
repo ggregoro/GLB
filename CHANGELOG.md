@@ -169,6 +169,9 @@ This project follows a simple versioning approach:
   hits the error.
 
 ### Fixed
+- **The update notification now includes AUR updates on machines with
+  `yay`.** It only asked `paru`, so with `yay` it counted repo updates
+  alone, and stayed silent when only AUR packages had updates.
 - **An existing `.glb-backup` is never overwritten** by `glb prompt`, or
   when `glb` and its completions are relinked from another GLB folder.
   Both moved the current file over the backup, losing the original

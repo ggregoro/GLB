@@ -38,7 +38,10 @@ The timer runs 5 minutes after boot, then every 6 hours.
    database, so it needs no root and never touches the real one. Exit
    0 = updates, 2 = none, anything else (offline, mirror down) is
    ignored rather than notified.
-3. **AUR updates:** `paru -Qua`, when `paru` is present.
+3. **AUR updates:** `paru -Qua`, or `yay -Qua` when only `yay` is
+   present (the same order as the `update` function). Only the name and
+   versions are kept: `yay` can add the update's age, which changes on
+   every run and would defeat step 4.
 4. **Only notify on change.** A hash of the pending set is stored in
    `$XDG_STATE_HOME/update-check/last-notified`. The same set doesn't
    re-notify every 6 hours; a changed set does. The hash is only saved
