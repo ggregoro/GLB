@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 #
 # Tests for the update notifier script shipped in the default profile
-# (dotfiles/.local/bin/update-check-notify). checkupdates, paru and
-# notify-send are always stubbed - no test here reads the real package
+# (dotfiles/.local/bin/update-check-notify). checkupdates, paru, yay
+# and notify-send are always stubbed - no test here reads the real package
 # database, touches the network, or pops a real desktop notification.
 
 load 'test_helper'
@@ -134,6 +134,50 @@ notified_count() {
 
     [ "$status" -eq 0 ]
     grep -q '1 repo, 0 AUR: linux' "$TEST_TMP/notified"
+}
+
+@test "yay is used for AUR updates when paru isn't installed" {
+    stub_command checkupdates "printf 'linux 1-1 -> 2-1\n'; exit 0"
+    stub_command yay '[ "$*" = "-Qua" ] && echo "foo 1-1 -> 1-2 [2h56m]"'
+
+    run "$SCRIPT"
+
+    [ "$status" -eq 0 ]
+    [ "$output" = "" ]
+    grep -q '2 update(s) available' "$TEST_TMP/notified"
+    grep -q '1 repo, 1 AUR: linux, foo' "$TEST_TMP/notified"
+}
+
+@test "paru is preferred when both AUR helpers are installed" {
+    stub_updates "" 'foo 1-1 -> 1-2'
+    stub_command yay 'echo "bar 1-1 -> 1-2"'
+
+    run "$SCRIPT"
+
+    grep -q '0 repo, 1 AUR: foo' "$TEST_TMP/notified"
+}
+
+@test "the age yay adds to an update doesn't cause a repeat notification" {
+    stub_command checkupdates 'exit 2'
+    stub_command yay 'echo "foo 1-1 -> 1-2 [2h56m]"'
+    "$SCRIPT"
+    stub_command yay 'echo "foo 1-1 -> 1-2 [8h56m]"'
+    "$SCRIPT"
+    [ "$(notified_count)" -eq 1 ]
+
+    stub_command yay 'echo "foo 1-1 -> 1-3 [5m]"'
+    "$SCRIPT"
+    [ "$(notified_count)" -eq 2 ]
+}
+
+@test "yay with nothing pending: no notification" {
+    stub_command checkupdates 'exit 2'
+    stub_command yay 'exit 1'
+
+    run "$SCRIPT"
+
+    [ "$status" -eq 0 ]
+    [ "$(notified_count)" -eq 0 ]
 }
 
 @test "a failed notify-send doesn't record the state, so it retries next run" {
