@@ -58,6 +58,12 @@ update $*"
     if [[ -f "$TEST_TMP/calls" ]]; then
         { grep -v '^flatpak --installations$' "$TEST_TMP/calls" || true; } > "$TEST_TMP/calls.filtered"
         mv "$TEST_TMP/calls.filtered" "$TEST_TMP/calls"
+
+        # The news lookup comes before the package step; keep it in its
+        # own log so `calls` holds only the update steps.
+        grep -E '^(paru|yay) -Pwwq$' "$TEST_TMP/calls" > "$TEST_TMP/news-calls" || true
+        { grep -vE '^(paru|yay) -Pwwq$' "$TEST_TMP/calls" || true; } > "$TEST_TMP/calls.filtered"
+        mv "$TEST_TMP/calls.filtered" "$TEST_TMP/calls"
     fi
 }
 
@@ -138,6 +144,54 @@ for_each_shell() {
         run_update default "$1" --noconfirm
         [ "$status" -eq 0 ]
         grep -q '^paru -Syu --noconfirm$' "$TEST_TMP/calls"
+    }
+    for_each_shell check
+}
+
+# --- Arch news headlines ---------------------------------------------
+
+# want_news <helper>: a helper that lists four headlines, out of order.
+want_news() {
+    stub_command "$1" 'echo "'"$1"' $*" >> "$TEST_TMP/calls"
+if [ "$1" = -Pwwq ]; then
+    printf "%s\n" "2026-04-01 four" "2026-01-01 one" "2026-03-01 three" "2026-02-01 two"
+else
+    echo "PACKAGE STEP"
+fi'
+}
+
+@test "every profile: shows the 3 newest headlines before the package step" {
+    check() {
+        local profile helper
+        for profile in default developer server; do
+            for helper in paru yay; do
+                rm -f "$TEST_TMP/calls" "$STUB_BIN/paru" "$STUB_BIN/yay"
+                want_news "$helper"
+                run_update "$profile" "$1"
+                [ "$status" -eq 0 ]
+                [ "$(cat "$TEST_TMP/news-calls")" = "$helper -Pwwq" ]
+                [ "${lines[0]}" = ":: Latest Arch news (https://archlinux.org/news/)" ]
+                [ "${lines[1]}" = "2026-02-01 two" ]
+                [ "${lines[2]}" = "2026-03-01 three" ]
+                [ "${lines[3]}" = "2026-04-01 four" ]
+                [ "${lines[4]}" = "PACKAGE STEP" ]
+            done
+        done
+    }
+    for_each_shell check
+}
+
+@test "every profile: no news (offline) prints nothing and still updates" {
+    check() {
+        local profile
+        for profile in default developer server; do
+            rm -f "$TEST_TMP/calls"
+            stub_command yay 'echo "yay $*" >> "$TEST_TMP/calls"; [ "$1" = -Pwwq ] && exit 1; exit 0'
+            run_update "$profile" "$1"
+            [ "$status" -eq 0 ]
+            [ -z "$output" ]
+            [ "$(cat "$TEST_TMP/calls")" = "yay -Syu" ]
+        done
     }
     for_each_shell check
 }
