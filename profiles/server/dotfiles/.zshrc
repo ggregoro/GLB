@@ -116,7 +116,21 @@ elif command -v pacman >/dev/null 2>&1; then
     # whichever AUR helper is installed (paru, then yay), else plain
     # `sudo pacman -Syu`. Stops at the first step that fails or is
     # declined. Extra arguments pass through to the package step.
+    # First shows the 3 newest Arch news headlines (some updates need a
+    # manual step). Needs paru or yay; skipped quietly when offline.
     update() {
+        local helper="" news=""
+        if command -v paru >/dev/null 2>&1; then
+            helper=paru
+        elif command -v yay >/dev/null 2>&1; then
+            helper=yay
+        fi
+        if [ -n "$helper" ]; then
+            news="$(timeout 10 "$helper" -Pwwq 2>/dev/null | sort | tail -n 3)"
+            if [ -n "$news" ]; then
+                printf ':: Latest Arch news (https://archlinux.org/news/)\n%s\n\n' "$news"
+            fi
+        fi
         if command -v paru >/dev/null 2>&1; then
             paru -Syu "$@" || return $?
         elif command -v yay >/dev/null 2>&1; then

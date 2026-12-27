@@ -13,6 +13,11 @@ This project follows a simple versioning approach:
 ## [Unreleased]
 
 ### Added
+- **Arch news headlines in `update` (all profiles, Arch only)** — with
+  paru or yay installed, `update` first prints the 3 newest
+  archlinux.org news headlines, since Arch sometimes announces updates
+  that need a manual step. Display only: it never stops the update, and
+  prints nothing when offline (10-second limit).
 - **"This copy of GLB is behind" notice** — `glb update` updates the
   system's packages, never GLB itself, so an old copy keeps running
   old code and keeps hitting problems that are already fixed.

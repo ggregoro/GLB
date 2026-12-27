@@ -41,10 +41,12 @@ deliberately leaves PackageKit out (see [Decisions](#decisions)).
 
 In GLB's profiles, `update` runs `paru -Syu` (or `yay -Syu`, or
 `sudo pacman -Syu` if there's no AUR helper), which covers the repos and the
-AUR. On the `default` profile it then runs `flatpak update` too. To do it by
-hand:
+AUR. On the `default` profile it then runs `flatpak update` too. With paru or
+yay installed it first shows the 3 newest [Arch news](https://archlinux.org/news/)
+headlines, because some updates need a step done by hand. To do it by hand:
 
 ```
+yay -Pwwq | tail -n 3  # newest Arch news headlines (yay)
 sudo pacman -Syu     # official repos
 paru -Syu            # official repos + AUR
 flatpak update       # Flatpak apps

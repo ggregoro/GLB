@@ -96,7 +96,22 @@ else if command -q pacman
     # yay), else plain `sudo pacman -Syu`. Stops at the first step that
     # fails or is declined. Extra arguments pass through to the package
     # step.
+    # First shows the 3 newest Arch news headlines (some updates need a
+    # manual step). Needs paru or yay; skipped quietly when offline.
     function update --description 'Update the system (repo + AUR updates, then Flatpak apps)'
+        set -l helper
+        if command -q paru
+            set helper paru
+        else if command -q yay
+            set helper yay
+        end
+        if test -n "$helper"
+            set -l news (timeout 10 $helper -Pwwq 2>/dev/null | sort | tail -n 3)
+            if test -n "$news"
+                echo ':: Latest Arch news (https://archlinux.org/news/)'
+                printf '%s\n' $news ''
+            end
+        end
         if command -q paru
             paru -Syu $argv
         else if command -q yay
